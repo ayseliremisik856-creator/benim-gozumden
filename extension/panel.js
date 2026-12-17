@@ -24,7 +24,7 @@
   aside{position:absolute;right:0;bottom:0;z-index:3} aside blockquote{margin:8px 0;padding-left:10px;border-left:3px solid #9575c9} section:has(~ aside:not([hidden])){visibility:hidden} [hidden]{display:none!important}
   </style>
   <button id="open">✦ Benim Gözümden</button>
-  <section hidden><header>Benim Gözümden<button aria-label="Kapat">×</button></header>
+  <section hidden><header>Benim Gözümden <small style="margin-left:7px">1.4</small><button aria-label="Kapat">×</button></header>
   <p>Bu yazıda neyi merak ediyorsun?</p>
   <nav></nav><article aria-live="polite" hidden></article>
   <button id="reset">Öğrendiklerimi sıfırla</button></section>`;
@@ -38,6 +38,20 @@
   };
 
   function candidates(){
+    const tiles=[...document.querySelectorAll('#mw-content-text th[id^="mp-"], #mw-content-text [id^="mp-"][id$="-h2"]')];
+    if(tiles.length){
+      const seen=new Set(), cards=[];
+      for(const el of tiles){
+        const title=el.innerText.trim();
+        const content=el.closest('tr')?.nextElementSibling;
+        if(!title||!content||seen.has(title)||!el.getClientRects().length)continue;
+        const body=content.innerText.trim().replace(/\s+/g,' ').slice(0,900);
+        if(!body)continue;
+        seen.add(title);
+        cards.push({title,body,el,last:content,nodes:[...content.querySelectorAll('p,li')],tile:true});
+      }
+      if(cards.length)return cards.sort((a,b)=>a.el.getBoundingClientRect().top-b.el.getBoundingClientRect().top);
+    }
     const ignore='nav,aside,footer,form,table,[hidden],[aria-hidden="true"],[contenteditable],.navbox,.reflist,.infobox,.comments,.related,.advertisement,[role="navigation"]';
     const roots=[...document.querySelectorAll('article,main,[role="main"],[itemprop="articleBody"],.entry-content,.post-content')];
     const size=node=>Array.from(node.querySelectorAll('p')).reduce((n,p)=>n+(p.closest(ignore)?0:p.textContent.length),0);
@@ -106,14 +120,15 @@
     if(demo)memory=value;
     else await chrome.storage.local.set({interests:value});
   }
-  async function select(lens,button){
+  async function select(lens,button,direct){
     root.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
     const version=++revision;
-    const cards=demo?candidates().filter(c=>!c.paragraph):candidates();
+    const cards=candidates();
     for(const c of cards)c.signal=signals(c);
     let pick;
     try{
-      if(online){
+      if(direct)pick={...direct,score:1,hits:[],direct:true};
+      else if(online){
         const result=await api('recommend',{lens,sections:cards.map(({title,body,paragraph,signal})=>({signal,title:paragraph?"":title,body}))});
         if(result.pick)pick={...cards[result.pick.index],...result.pick};
       }else [pick]=rankSections(cards,lens,await load());
@@ -125,9 +140,9 @@
       box.textContent='Bu bakış açısına uygun bölüm bulamadım. Başka bir açı veya madde dene.';
       return;
     }
-    add(box,'small','ÖNERİLEN BÖLÜM');
+    add(box,'small',pick.direct?'BÖLÜMDEN':'ÖNERİLEN BÖLÜM');
     add(box,'strong',pick.title);
-    add(box,'p',[pick.hits.slice(0,3).join(' · '),pick.signal?'Okuma hareketlerinle eşleşti.':'',pick.bonus?'Beğendiğin bölümlerle ortak kelimeler var.':''].filter(Boolean).join(' — '));
+    add(box,'p',pick.direct?pick.body.slice(0,160)+(pick.body.length>160?'…':''):[pick.hits.slice(0,3).join(' · '),pick.signal?'Okuma hareketlerinle eşleşti.':'',pick.bonus?'Beğendiğin bölümlerle ortak kelimeler var.':''].filter(Boolean).join(' — '));
     const row=add(box,'footer','');
     const go=add(row,'button','Bölüme git ↓');
     go.id='go';
@@ -153,27 +168,29 @@
     box.hidden=true;
     get('nav').replaceChildren();
     const cards=candidates();
-    const options=demo?['İnsan hikâyeleri','Kırılma anları','Nasıl çalışır?']:
-      Object.keys(lenses).map(lens=>({lens,pick:rankSections(cards,lens)[0]}))
-        .filter(x=>x.pick?.score).sort((a,b)=>b.pick.score-a.pick.score);
+    cached=cards;
+    const headings=cards.filter(c=>!c.paragraph);
+    const items=headings.length?headings:cards;
+    get('p').textContent=!items.length?'Okunabilir bir yazı bulunamadı.':items[0].tile?'Vikipedi ana sayfasında neye bakalım?':'Hangi bölümü okumak istersin?';
+    const nav=get('nav');
+    nav.style.maxHeight='32vh';
+    nav.style.overflowY='auto';
     const seen=new Set();
-
-    const choices=demo?options:options.filter(({pick})=>{
-      if(seen.has(pick.el))return false;
-      seen.add(pick.el);return true;
-    }).map(x=>x.lens);
-    get('p').textContent=cards.length?'Bu yazıda neyi merak ediyorsun?':'Okunabilir bir yazı bulunamadı. Bir makale açıp tekrar dene.';
-    for(const lens of choices.slice(0,4)){
-      const b=add(get('nav'),'button',lens);
-      b.onclick=()=>select(lens,b);
+    for(const card of items){
+      if(seen.has(card.title))continue;
+      seen.add(card.title);
+      const b=add(nav,'button',card.title);
+      b.onclick=()=>select(null,b,card);
     }
-    if(!demo && cards.length && choices.length<2){
-      add(get('nav'),'small','YAZIDAN BÖLÜMLER');
-      for(const card of cards.slice(0,4)){
-        const b=add(get('nav'),'button',card.title);
-        b.onclick=()=>jump(card);
+    if(cards.length){
+      const best=Object.keys(lenses).map(lens=>({lens,pick:rankSections(cards,lens)[0]}))
+        .sort((a,b)=>b.pick.score-a.pick.score)[0];
+      if(best?.pick.score){
+        const suggest=add(nav,'button','✦ Bana bir bölüm öner');
+        suggest.onclick=()=>select(best.lens,suggest);
       }
     }
+
   }
   function openPanel(){dismiss();refresh();get('#open').hidden=true;get('section').hidden=false}
   if(!demo)globalThis.openReadingPanel=openPanel;
