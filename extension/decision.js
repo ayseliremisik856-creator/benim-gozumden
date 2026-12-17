@@ -32,6 +32,7 @@ function rankSections(sections,lens,profile={}) {
   const total = ranked.reduce((s,x)=>s+x.weight,0);
   return ranked.map(x=>({...x,probability:x.weight/total}));
 }
-if(typeof module!=='undefined') module.exports={rankSections,learn};
+if(typeof module!=='undefined') module.exports={rankSections,learn,lenses};
+
 
 

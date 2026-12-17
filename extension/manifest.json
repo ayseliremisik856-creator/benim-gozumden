@@ -1,11 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Benim Gözümden",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Türkçe Vikipedi'de merakına uygun bir bölüm bul.",
+  "background": {"service_worker":"worker.js"},
+  "host_permissions": ["http://127.0.0.1/*"],
   "permissions": ["storage"],
   "content_scripts": [{
     "matches": ["https://tr.wikipedia.org/wiki/*"],
     "js": ["decision.js", "panel.js"]
   }]
 }
+

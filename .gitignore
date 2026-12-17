@@ -1,3 +1,5 @@
 chrome-test/
 .verify/
 *.zip
+node_modules/
+data/

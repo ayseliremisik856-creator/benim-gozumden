@@ -5,6 +5,20 @@ Türkçe Vikipedi için Chrome eklentisi. Aynı fotoğrafçılık yazısına bir
 
 [Canlı demo](https://ayseliremisik856-creator.github.io/benim-gozumden/demo/) · [Eklentiyi indir](https://github.com/ayseliremisik856-creator/benim-gozumden/releases/latest/download/BenimGozumden.zip)
 
+## Yerel backend · v1.1.0
+
+Node.js 24 ile tam proje klasöründe aşağıdaki komutları sırayla çalıştırın.
+
+```sh
+npm ci
+npm test
+npm start
+```
+
+[Sunuculu demoyu aç](http://127.0.0.1:3817/demo/) veya uzantıyı yeniden yükleyip Vikipedi sekmesini yenileyin. Panelde **Yerel sunucuyu kullan** düğmesine basıp bir açı seçin. Tarayıcı modu varsayılandır. GitHub Pages yalnızca tarayıcı modunda çalışır. Sunucuyu terminalde Ctrl+C ile durdurabilirsiniz.
+
+Express yalnızca bu bilgisayarda 127.0.0.1 adresinde çalışır. POST /api/recommend başlıkları ve bölüm başına en fazla 900 karakteri işler. POST /api/like beğeniyi profile ekler. DELETE /api/profile etkin sunucu profilini siler. GET /api/health bağlantıyı sınar. Sunucuya giden metinler veritabanına yazılmaz. SQLite dosyasında (data/profiles.sqlite) rastgele profil anahtarının özeti ve kelime parçalarının sayaçları kalır. Yerel demo, eklentinin sunucu modu ve tarayıcı modu ayrı profiller kullanır. Geçmişi silmek için ilgili moddayken sıfırlama düğmesine basın. Bu servis yerel kullanım içindir.
+
 ## Kurulum ve deneme
 1. Proje arşivini çıkar. Chrome'da chrome://extensions adresini aç ve Geliştirici modunu etkinleştir.
 2. Paketlenmemiş öğe yükle ile manifest.json içeren extension klasörünü seç. Yalnızca eklenti ZIP'ini indirdiysen çıkardığın klasörü seç.
@@ -23,7 +37,7 @@ Uzun bir maddede içindekiler listesi konuları gösterir. Okur, hangi başlığ
 ### 2. Aday havuzu ve refleks
 Bir bakış açısına tıklanınca mevcut maddedeki en az 40 karakterlik paragraf içeren h2 ve h3 bölümleri değerlendirilir. Kaynakça gibi yardımcı başlıklar elenir. Yerel kural tabanlı sınıflandırıcı başlıkta eşleşen ilk iki farklı sözcüğe üçer, ilk 900 karakterdeki en fazla altı farklı eşleşmeye birer puan verir. Beğenilerle ortak sözcük parçaları en fazla beş puan ekler. Softmax ile göreli ağırlıklar hesaplanır. Bunlar ölçülmüş kullanıcı olasılıkları değildir. En yüksek puan seçilir, eşitlikte sayfa sırası korunur. Tüm puanlar sıfırsa öneri gösterilmez. Serbest metin üretilmez.
 
-Beğeni başına en fazla 15 sözcüğün ilk beş harfi kullanılır. En fazla 120 parça ve sayaçları chrome.storage.local içinde tutulur. Eklenti sunucuya veri göndermez. Kısa ön ekler ilgisiz sözcükleri eşleştirebilir.
+Beğeni başına en fazla 15 sözcüğün ilk beş harfi kullanılır. En fazla 120 parça ve sayaçları chrome.storage.local içinde tutulur. Varsayılan tarayıcı modunda eklenti sunucuya veri göndermez. Kısa ön ekler ilgisiz sözcükleri eşleştirebilir.
 
 ### 3. V1 → V2
 Okur başlıkları tek tek taramak yerine bir ilgi seçer, önerinin gerekçesini görür ve doğrudan bölüme gider. Örnek yazıda Kırılma anları seçimi Dijital dönüşüm bölümünü açarken Nasıl çalışır? seçimi objektife yönlendirir. Beklenen kazanım daha az tarama ve kaydırmadır. Kullanıcılarla süre ölçümü yapılmadı.
@@ -37,4 +51,5 @@ Aysel İrem, başka birinin yaptığı süreye göre video seçme fikrini eleyer
 ![Canlı Vikipedi testi](demo/vikipedi.png)
 
 Ekran görüntüsündeki madde [Vikipedi katkıda bulunanlarına](https://tr.wikipedia.org/w/index.php?title=Fotoğrafçılık&action=history) aittir. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · Görsellerin lisansları ilgili dosya sayfalarında yer alır.
+
 

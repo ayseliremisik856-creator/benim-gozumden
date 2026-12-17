@@ -51,6 +51,38 @@
     }
     return list.filter(s=>s.body.trim().length>=40).map(s=>({...s,body:s.body.slice(0,900)}));
   }
+  const localDemo=demo && location.origin==='http://127.0.0.1:3817';
+  let online=localDemo, revision=0;
+  const mode=add(get('section'),'button',localDemo?'Yerel sunucu etkin':'Yerel sunucuyu kullan');
+  mode.hidden=demo&&!localDemo;
+  mode.disabled=localDemo;
+  mode.style.cssText='display:block;margin-top:10px;font-size:12px';
+  mode.onclick=()=>{
+    online=!online;
+    revision++;
+    box.hidden=false;
+    box.textContent=online?'Bölümler bu bilgisayardaki sunucuya gönderilecek. Sunucunun ayrı bir ilgi geçmişi var.':'Tarayıcıdaki ilgi geçmişine dönüldü.';
+    mode.textContent=online?'Tarayıcı moduna dön':'Yerel sunucuyu kullan';
+  };
+  async function api(route,data){
+    if(!demo){
+      const result=await chrome.runtime.sendMessage({route,data});
+      if(!result||result.error)throw Error();
+      return result;
+    }
+    const key=localStorage.profileKey ||= crypto.randomUUID();
+    const response=await fetch('/api/'+route,{
+      method:route==='profile'?'DELETE':'POST',
+      headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+      body:JSON.stringify(data),signal:AbortSignal.timeout(4000)
+    });
+    if(!response.ok)throw Error();
+    return response.json();
+  }
+  function failed(){
+    box.hidden=false;
+    box.textContent='İşlem tamamlanamadı. Yerel sunucunun çalıştığını kontrol et.';
+  }
   let memory={};
   async function load(){
     return demo?memory:(await chrome.storage.local.get('interests')).interests||{};
@@ -61,7 +93,16 @@
   }
   async function select(lens,button){
     root.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-    const [pick]=rankSections(candidates(),lens,await load());
+    const version=++revision;
+    const cards=candidates();
+    let pick;
+    try{
+      if(online){
+        const result=await api('recommend',{lens,sections:cards.map(({title,body})=>({title,body}))});
+        if(result.pick)pick={...cards[result.pick.index],...result.pick};
+      }else [pick]=rankSections(cards,lens,await load());
+    }catch{if(version===revision)failed();return}
+    if(version!==revision)return;
     box.hidden=false;
     box.replaceChildren();
     if(!pick?.score){
@@ -82,7 +123,10 @@
     const like=add(row,'button','♡ İlgimi çekti');
     like.onclick=async()=>{
       like.disabled=true;
-      await save(learn(await load(),pick.title+' '+pick.body));
+      try{
+        if(online)await api('like',{title:pick.title,body:pick.body});
+        else await save(learn(await load(),pick.title+' '+pick.body));
+      }catch{if(version===revision)failed();return}
       like.textContent='♥ Kaydedildi';
     };
   }
@@ -91,7 +135,11 @@
     b.onclick=()=>select(lens,b);
   }
   get('#reset').onclick=async()=>{
-    await save({});
+    revision++;
+    try{
+      if(online)await api('profile');
+      else await save({});
+    }catch{failed();return}
     box.hidden=false;
     box.textContent='İlgi geçmişin silindi.';
   };
@@ -102,4 +150,5 @@
     get('nav').children[Number(location.search.slice(1))||0]?.click();
   }
 })();
+
 
