@@ -1,0 +1,40 @@
+# Benim Gözümden
+Aysel İrem Işık · YZM381 Deneyim · Ödev 7
+
+Türkçe Vikipedi için Chrome eklentisi. Aynı fotoğrafçılık yazısına bir fotoğrafçının yaşamından, dijital dönüşümden veya objektifin çalışma biçiminden başlayabilirsin.
+
+[Canlı demo](https://ayseliremisik856-creator.github.io/benim-gozumden/demo/) · [Eklentiyi indir](https://github.com/ayseliremisik856-creator/benim-gozumden/releases/latest/download/BenimGozumden.zip)
+
+## Kurulum ve deneme
+1. Proje arşivini çıkar. Chrome'da chrome://extensions adresini aç ve Geliştirici modunu etkinleştir.
+2. Paketlenmemiş öğe yükle ile manifest.json içeren extension klasörünü seç. Yalnızca eklenti ZIP'ini indirdiysen çıkardığın klasörü seç.
+3. Türkçe Vikipedi'de uzun bir madde aç veya açık sekmeyi yenile. Sağ alttaki Benim Gözümden düğmesine bas. Bir açı seç ve Bölüme git ile başlığın vurgulandığını kontrol et.
+4. Bir bölüm için İlgimi çekti düğmesine bas. Aynı açıyı tekrar seçtiğinde ortak kelime açıklamasını kontrol et. Öğrendiklerimi sıfırla ile kayıtları sil.
+
+Kurulumsuz deneme için demo/index.html dosyasını doğrudan Chrome'da aç. Örnek metin kurgusaldır. Demo profili sayfa yenilenince silinir. Eklenti profili tarayıcıda kalır. Node.js ile proje klasöründe `node test.js` komutu üç seçimi, ağırlıkların toplamını, eşitliği, beğeni etkisini ve boş sonuçları sınar.
+
+[Yerel demo — insan hikâyeleri](demo/demo0.png) · [Kırılma anları](demo/demo1.png) · [Nasıl çalışır?](demo/demo2.png)
+
+## Deneyime katkısı ne?
+
+### 1. Sürtünme ve problem
+Uzun bir maddede içindekiler listesi konuları gösterir. Okur, hangi başlığın kendi sorusunu yanıtladığını anlamak için birkaç bölümün girişini okumak zorunda kalabilir. Örneğin fotoğrafçılığın nasıl değiştiğini merak eden biri teknik ayrıntılarda kaybolabilir.
+
+### 2. Aday havuzu ve refleks
+Bir bakış açısına tıklanınca mevcut maddedeki en az 40 karakterlik paragraf içeren h2 ve h3 bölümleri değerlendirilir. Kaynakça gibi yardımcı başlıklar elenir. Yerel kural tabanlı sınıflandırıcı başlıkta eşleşen ilk iki farklı sözcüğe üçer, ilk 900 karakterdeki en fazla altı farklı eşleşmeye birer puan verir. Beğenilerle ortak sözcük parçaları en fazla beş puan ekler. Softmax ile göreli ağırlıklar hesaplanır. Bunlar ölçülmüş kullanıcı olasılıkları değildir. En yüksek puan seçilir, eşitlikte sayfa sırası korunur. Tüm puanlar sıfırsa öneri gösterilmez. Serbest metin üretilmez.
+
+Beğeni başına en fazla 15 sözcüğün ilk beş harfi kullanılır. En fazla 120 parça ve sayaçları chrome.storage.local içinde tutulur. Eklenti sunucuya veri göndermez. Kısa ön ekler ilgisiz sözcükleri eşleştirebilir.
+
+### 3. V1 → V2
+Okur başlıkları tek tek taramak yerine bir ilgi seçer, önerinin gerekçesini görür ve doğrudan bölüme gider. Örnek yazıda Kırılma anları seçimi Dijital dönüşüm bölümünü açarken Nasıl çalışır? seçimi objektife yönlendirir. Beklenen kazanım daha az tarama ve kaydırmadır. Kullanıcılarla süre ölçümü yapılmadı.
+
+### 4. Yapay zekâ ve kaynak beyanı
+Aysel İrem, başka birinin yaptığı süreye göre video seçme fikrini eleyerek daha kişisel bir deneyim istedi. OpenAI Codex alternatif fikri, sınıflandırma kurallarını, kodu, örnek metni, testleri ve bu belgeyi hazırladı. Çalışma sırasında Jev, Groq veya başka bir çıkarım servisi kullanılmaz. Gerçek kullanımda bölüm başlıkları ve metinler açık Türkçe Vikipedi maddesinden okunur.
+
+## Doğrulama kapsamı
+17 Aralık 2026 tarihinde Chromium üzerinden canlı [Fotoğrafçılık maddesinde](https://tr.wikipedia.org/wiki/Fotoğrafçılık) denendi. İlk iki açı Tarihçe, teknik açı İşlev bölümünü seçti. Beğeni sayfa yenilendikten sonra korundu. Bölüme gitme ve geçmişi sıfırlama testleri geçti. Farklı açılar aynı başlığı seçebilir.
+
+![Canlı Vikipedi testi](demo/vikipedi.png)
+
+Ekran görüntüsündeki madde [Vikipedi katkıda bulunanlarına](https://tr.wikipedia.org/w/index.php?title=Fotoğrafçılık&action=history) aittir. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · Görsellerin lisansları ilgili dosya sayfalarında yer alır.
+
