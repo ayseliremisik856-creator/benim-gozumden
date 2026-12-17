@@ -1,11 +1,19 @@
 # Benim Gözümden
 Aysel İrem Işık · YZM381 Deneyim · Ödev 7
 
-Türkçe Vikipedi için Chrome eklentisi. Aynı fotoğrafçılık yazısına bir fotoğrafçının yaşamından, dijital dönüşümden veya objektifin çalışma biçiminden başlayabilirsin.
+Yazılarda merak ettiğin bölümü bulan Chrome eklentisi. Aynı fotoğrafçılık yazısına bir fotoğrafçının yaşamından, dijital dönüşümden veya objektifin çalışma biçiminden başlayabilirsin.
 
 [Canlı demo](https://ayseliremisik856-creator.github.io/benim-gozumden/demo/) · [Eklentiyi indir](https://github.com/ayseliremisik856-creator/benim-gozumden/releases/latest/download/BenimGozumden.zip)
 
-## Yerel backend · v1.1.0
+## Farklı sitelerde kullanım · v1.2.0
+
+Türkçe Vikipedi maddelerinde panel düğmesi otomatik görünür. Haber, blog, tarif veya teknik belge sayfalarında Chrome uzantılar menüsünden **Benim Gözümden** simgesine tıkla. Eklenti yalnızca etkin sekmeye geçici erişim ister. İçerik değişirse paneli kapatıp açarak yeniden tara.
+
+Yazının sözcüklerine göre sekiz bakış açısından en fazla dördü gösterilir. Örneğin bir tarifte uygulama adımları, bir haberde araştırma bulguları veya fiyatlar öne çıkabilir. Aynı bölümü işaret eden seçenekler birleştirilir. Az sayıda eşleşme varsa doğrudan bölüm bağlantıları da sunulur. Türkçe ve sınırlı İngilizce anahtar sözcük desteği vardır. Örnek demo karşılaştırma için üç sabit seçenek kullanır.
+
+Tarayıcının korumalı sayfaları, Chrome Web Mağazası, PDF görüntüleyicileri ve yalnızca görsel veya video içeren sayfalar desteklenmez. Gömülü çerçeveler taranmaz. Sayfa yapısı ve kelimeler sonuçları etkileyebilir. Yerel sunucu modunu kullanıyorsan yeni sürümün sunucusunu da yeniden başlat.
+
+## Yerel backend
 
 Node.js 24 ile tam proje klasöründe aşağıdaki komutları sırayla çalıştırın.
 
@@ -35,7 +43,7 @@ Kurulumsuz deneme için demo/index.html dosyasını doğrudan Chrome'da aç. Ör
 Uzun bir maddede içindekiler listesi konuları gösterir. Okur, hangi başlığın kendi sorusunu yanıtladığını anlamak için birkaç bölümün girişini okumak zorunda kalabilir. Örneğin fotoğrafçılığın nasıl değiştiğini merak eden biri teknik ayrıntılarda kaybolabilir.
 
 ### 2. Aday havuzu ve refleks
-Bir bakış açısına tıklanınca mevcut maddedeki en az 40 karakterlik paragraf içeren h2 ve h3 bölümleri değerlendirilir. Kaynakça gibi yardımcı başlıklar elenir. Yerel kural tabanlı sınıflandırıcı başlıkta eşleşen ilk iki farklı sözcüğe üçer, ilk 900 karakterdeki en fazla altı farklı eşleşmeye birer puan verir. Beğenilerle ortak sözcük parçaları en fazla beş puan ekler. Softmax ile göreli ağırlıklar hesaplanır. Bunlar ölçülmüş kullanıcı olasılıkları değildir. En yüksek puan seçilir, eşitlikte sayfa sırası korunur. Tüm puanlar sıfırsa öneri gösterilmez. Serbest metin üretilmez.
+Bir bakış açısına tıklanınca ana yazıdaki en az 40 karakterlik h2–h4 bölümleri ve başlıksız paragraflar değerlendirilir. Kaynakça gibi yardımcı başlıklar elenir. Yerel kural tabanlı sınıflandırıcı başlıkta eşleşen ilk iki farklı sözcüğe üçer, ilk 900 karakterdeki en fazla altı farklı eşleşmeye birer puan verir. Beğenilerle ortak sözcük parçaları en fazla beş puan ekler. Softmax ile göreli ağırlıklar hesaplanır. Bunlar ölçülmüş kullanıcı olasılıkları değildir. En yüksek puan seçilir, eşitlikte sayfa sırası korunur. Tüm puanlar sıfırsa öneri gösterilmez. Serbest metin üretilmez.
 
 Beğeni başına en fazla 15 sözcüğün ilk beş harfi kullanılır. En fazla 120 parça ve sayaçları chrome.storage.local içinde tutulur. Varsayılan tarayıcı modunda eklenti sunucuya veri göndermez. Kısa ön ekler ilgisiz sözcükleri eşleştirebilir.
 
@@ -51,5 +59,6 @@ Aysel İrem, başka birinin yaptığı süreye göre video seçme fikrini eleyer
 ![Canlı Vikipedi testi](demo/vikipedi.png)
 
 Ekran görüntüsündeki madde [Vikipedi katkıda bulunanlarına](https://tr.wikipedia.org/w/index.php?title=Fotoğrafçılık&action=history) aittir. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · Görsellerin lisansları ilgili dosya sayfalarında yer alır.
+
 
 

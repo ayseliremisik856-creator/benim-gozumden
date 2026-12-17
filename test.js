@@ -16,3 +16,15 @@ assert.deepEqual(rankSections([],lens),[]);
 assert.equal(rankSections([{title:'Deneme',body:'metin'}],lens)[0].score,0);
 console.log('OK');
 assert.equal(rankSections([{title:'Deneme',body:'ilkesine'}],'Kırılma anları')[0].score,0);
+for(const [name,body] of [
+  ['Araştırma bulguları','anket verileri'],
+  ['Uygulama adımları','karıştırın ve pişirin'],
+  ['Maliyet ve fiyat','bütçe'],
+  ['Örnekler','example'],
+  ['Nedenler ve sonuçlar','etkiler']
+]){
+  const card={title:body,body,paragraph:true};
+  const [result]=rankSections([card],name);
+  assert.ok(result.score>0);
+  assert.equal(result.score,rankSections([{title:'',body}],name)[0].score);
+}

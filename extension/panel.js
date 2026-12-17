@@ -9,7 +9,7 @@
   *{box-sizing:border-box;font:inherit}
   button{cursor:pointer;border:0;border-radius:10px;padding:10px 12px;color:inherit;background:#eee9f7;font-weight:600}
   button:hover{filter:brightness(.94)}
-  section,#open{font:15px/1.45 "Segoe UI",sans-serif;color:#332541;background:#fffcf7;padding:20px;border:1px solid #ded5e8;border-radius:22px;width:min(342px,calc(100vw - 48px));box-shadow:0 12px 44px #2e164328;max-height:85vh;overflow:auto}
+  section,#open{font:15px/1.45 "Segoe UI",sans-serif;color:#332541;background:#fffcf7;padding:20px;border:1px solid #ded5e8;border-radius:22px;width:min(342px,calc(100vw - 48px));box-shadow:0 12px 44px #2e164328;overflow-wrap:anywhere;max-height:85vh;overflow:auto}
   header{display:flex;align-items:center;font: bold 23px Georgia}
   header button{margin-left:auto;padding:0 6px;background:none}
   p{margin:12px 0;color:#65586f}
@@ -36,20 +36,34 @@
     parent.append(node);
     return node;
   };
+
   function candidates(){
-    const page=document.querySelector('#mw-content-text .mw-parser-output, #mw-content-text');
-    if(!page)return [];
+    const ignore='nav,aside,footer,form,table,[hidden],[aria-hidden="true"],[contenteditable],.navbox,.reflist,.infobox,.comments,.related,.advertisement,[role="navigation"]';
+    const roots=[...document.querySelectorAll('article,main,[role="main"],[itemprop="articleBody"],.entry-content,.post-content')];
+    const size=node=>Array.from(node.querySelectorAll('p')).reduce((n,p)=>n+(p.closest(ignore)?0:p.textContent.length),0);
+    const page=document.querySelector('#mw-content-text .mw-parser-output,#mw-content-text') ||
+      roots.map(el=>({el,n:size(el)})).filter(x=>x.n>=40).sort((a,b)=>b.n-a.n)[0]?.el || document.body;
     const list=[];
-    let current;
-    for(const el of page.querySelectorAll('h2,h3,p')){
-      if(el.closest('table,aside,.navbox,.reflist,.infobox'))continue;
-      if(el.matches('h2,h3')){
-        const title=el.textContent.replace(/\[düzenle\]/gi,'').trim();
-        current={title,el,body:''};
-        if(!/^(kaynakça|notlar|dış bağlantılar|ayrıca bakınız|dipnotlar)/i.test(title))list.push(current);
-      }else if(current)current.body+= ' '+el.textContent.trim();
+    let current, skip=false;
+    for(const el of page.querySelectorAll('h2,h3,h4,[role="heading"],p,li')){
+      if(el.closest(ignore)||!el.getClientRects().length||el.matches('li:has(p),li:has(li)'))continue;
+      const text=el.innerText?.replace(/\s+/g,' ').trim();
+      if(!text)continue;
+      if(el.matches('h2,h3,h4,[role="heading"]')){
+        skip=/^(kaynakça|notlar|dış bağlantılar|ayrıca bakınız|dipnotlar|yorumlar|ilgili yazılar|references|see also|comments|related articles)/i.test(text);
+        current={title:text.replace(/\[düzenle\]/gi,'').slice(0,240),el,body:''};
+        if(!skip)list.push(current);
+      }else if(!skip){
+        if(!current || current.body.length>=900 || (current.paragraph && text.length>=40)){
+          if(text.length<40)continue;
+          current={title:text.length>70?text.slice(0,67)+'…':text,el,body:'',paragraph:true};
+          list.push(current);
+        }
+        current.body=(current.body+' '+text).trim().slice(0,900);
+      }
+      if(list.length>=450)break;
     }
-    return list.filter(s=>s.body.trim().length>=40).map(s=>({...s,body:s.body.slice(0,900)}));
+    return list.filter(s=>s.body.length>=40);
   }
   const localDemo=demo && location.origin==='http://127.0.0.1:3817';
   let online=localDemo, revision=0;
@@ -94,11 +108,11 @@
   async function select(lens,button){
     root.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
     const version=++revision;
-    const cards=candidates();
+    const cards=demo?candidates().filter(c=>!c.paragraph):candidates();
     let pick;
     try{
       if(online){
-        const result=await api('recommend',{lens,sections:cards.map(({title,body})=>({title,body}))});
+        const result=await api('recommend',{lens,sections:cards.map(({title,body,paragraph})=>({title:paragraph?"":title,body}))});
         if(result.pick)pick={...cards[result.pick.index],...result.pick};
       }else [pick]=rankSections(cards,lens,await load());
     }catch{if(version===revision)failed();return}
@@ -130,10 +144,37 @@
       like.textContent='♥ Kaydedildi';
     };
   }
-  for(const lens of Object.keys(lenses)){
-    const b=add(get('nav'),'button',lens);
-    b.onclick=()=>select(lens,b);
+
+  function refresh(){
+    revision++;
+    box.hidden=true;
+    get('nav').replaceChildren();
+    const cards=candidates();
+    const options=demo?['İnsan hikâyeleri','Kırılma anları','Nasıl çalışır?']:
+      Object.keys(lenses).map(lens=>({lens,pick:rankSections(cards,lens)[0]}))
+        .filter(x=>x.pick?.score).sort((a,b)=>b.pick.score-a.pick.score);
+    const seen=new Set();
+
+    const choices=demo?options:options.filter(({pick})=>{
+      if(seen.has(pick.el))return false;
+      seen.add(pick.el);return true;
+    }).map(x=>x.lens);
+    get('p').textContent=cards.length?'Bu yazıda neyi merak ediyorsun?':'Okunabilir bir yazı bulunamadı. Bir makale açıp tekrar dene.';
+    for(const lens of choices.slice(0,4)){
+      const b=add(get('nav'),'button',lens);
+      b.onclick=()=>select(lens,b);
+    }
+    if(!demo && cards.length && choices.length<2){
+      add(get('nav'),'small','YAZIDAN BÖLÜMLER');
+      for(const card of cards.slice(0,4)){
+        const b=add(get('nav'),'button',card.title);
+        b.onclick=()=>{card.el.scrollIntoView({behavior:'smooth',block:'center'});get('header button').click()};
+      }
+    }
   }
+  function openPanel(){refresh();get('#open').hidden=true;get('section').hidden=false}
+  if(!demo)globalThis.openReadingPanel=openPanel;
+  get('#open').onclick=openPanel;
   get('#reset').onclick=async()=>{
     revision++;
     try{
@@ -143,12 +184,11 @@
     box.hidden=false;
     box.textContent='İlgi geçmişin silindi.';
   };
-  get('#open').onclick=()=>{get('#open').hidden=true;get('section').hidden=false};
+
   get('header button').onclick=()=>{get('#open').hidden=false;get('section').hidden=true};
   if(demo){
     get('#open').click();
     get('nav').children[Number(location.search.slice(1))||0]?.click();
   }
 })();
-
 
