@@ -5,7 +5,16 @@ Yazılarda merak ettiğin bölümü bulan Chrome eklentisi. Aynı fotoğrafçıl
 
 [Canlı demo](https://ayseliremisik856-creator.github.io/benim-gozumden/demo/) · [Eklentiyi indir](https://github.com/ayseliremisik856-creator/benim-gozumden/releases/latest/download/BenimGozumden.zip)
 
-## Farklı sitelerde kullanım · v1.2.0
+## Okuma sinyalleri · v1.3.0
+
+- **Duraksama.** Sayfa odaktayken aynı bölümde 15 saniye kaydırma olmazsa “Neyi anlamadın?” kutusu açılır. Durmak tek başına puan kazandırmaz. Okur ilk cümleyi görebilir, bir ifade seçebilir veya yardımı kapatabilir. Aynı bölümde bir kez sorulur.
+- **Hızlı kaydırma.** Yaklaşık 850 ms içinde uzun bir mesafe kaydırıldığında bölüm menüsü önerilir. Uyarı en sık 30 saniyede bir gösterilir.
+- **Geri dönüş.** Başka bir bölümde durup geri gelmek ilgili bölüme en fazla iki ek puan verir.
+- **Metin seçimi.** Yazıda 2–120 karakter seçmek geçtiği cümleyi ve varsa ilişkili bir bölümü gösterir. Seçimden elde edilen sözcük parçaları eşleşen adaylara en fazla üç puan ekler. İlgi puanı yalnızca seçilen açıyla eşleşen bölümler arasında sıralamayı etkiler.
+
+“Bu sayfada tekrar sorma” seçeneği sayfa yenilenene kadar gözlemi durdurur. Hareketler ve seçim geçmişi veritabanına yazılmaz. Sunucu modunda mevcut bölüm metinlerine yalnızca toplam sinyal puanı eklenir. Yardım metinleri sabit seçeneklerden ve sayfadaki alıntılardan oluşur.
+
+## Farklı sitelerde kullanım
 
 Türkçe Vikipedi maddelerinde panel düğmesi otomatik görünür. Haber, blog, tarif veya teknik belge sayfalarında Chrome uzantılar menüsünden **Benim Gözümden** simgesine tıkla. Eklenti yalnızca etkin sekmeye geçici erişim ister. İçerik değişirse paneli kapatıp açarak yeniden tara.
 
@@ -59,6 +68,7 @@ Aysel İrem, başka birinin yaptığı süreye göre video seçme fikrini eleyer
 ![Canlı Vikipedi testi](demo/vikipedi.png)
 
 Ekran görüntüsündeki madde [Vikipedi katkıda bulunanlarına](https://tr.wikipedia.org/w/index.php?title=Fotoğrafçılık&action=history) aittir. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · Görsellerin lisansları ilgili dosya sayfalarında yer alır.
+
 
 
 

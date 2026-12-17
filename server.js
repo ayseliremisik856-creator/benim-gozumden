@@ -33,7 +33,7 @@ function createApp(file) {
   app.post('/api/recommend',(req,res)=>{
     const {sections,lens}=req.body||{};
     if(!Object.hasOwn(lenses,lens)||!Array.isArray(sections)||sections.length>500||!sections.every(valid)) return res.sendStatus(400);
-    const [best]=rankSections(sections.map(({title,body},index)=>({title,body,index})),lens,req.profile);
+    const [best]=rankSections(sections.map(({title,body,signal},index)=>({title,body,index,signal})),lens,req.profile);
     if(!best?.score) return res.json({pick:null});
     const {index,hits,bonus,score,probability}=best;
     res.json({pick:{index,hits,bonus,score,probability}});

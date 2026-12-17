@@ -31,7 +31,7 @@ function rankSections(sections,lens,profile={}) {
     const title = section.paragraph ? [] : hits(section.title), body = hits(section.body);
     const familiar = features(section.title+' '+section.body).filter(k=>Object.hasOwn(profile,k));
     const bonus = Math.min(5,familiar.reduce((sum,k)=>sum+profile[k],0));
-    const score = !title.length && !body.length ? 0 : 3*Math.min(2,title.length)+Math.min(6,body.length)+bonus;
+    const score = !title.length && !body.length ? 0 : 3*Math.min(2,title.length)+Math.min(6,body.length)+bonus+(Number.isInteger(section.signal)?Math.max(0,Math.min(5,section.signal)):0);
     return {...section,hits:[...new Set([...title,...body])],bonus,score,weight:Math.exp(score/2)};
   }).sort((a,b)=>b.score-a.score);
   const total = ranked.reduce((s,x)=>s+x.weight,0);

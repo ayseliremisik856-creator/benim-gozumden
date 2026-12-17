@@ -28,3 +28,6 @@ for(const [name,body] of [
   assert.ok(result.score>0);
   assert.equal(result.score,rankSections([{title:'',body}],name)[0].score);
 }
+const signalCards=['A','B'].map((title,i)=>({title,body:'aile',signal:i}));
+assert.equal(rankSections(signalCards,'İnsan hikâyeleri')[0].title,'B');
+assert.equal(rankSections([{title:'',body:'orman',signal:5}],'İnsan hikâyeleri')[0].score,0);
